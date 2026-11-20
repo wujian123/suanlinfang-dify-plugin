@@ -20,14 +20,14 @@ class SubmitTranscriptionTaskTool(Tool):
             yield self.create_text_message("audio_url 不能为空（公网音频 URL）")
             return
         language = (tool_parameters.get("language") or "").strip() or None
-        context = (tool_parameters.get("context") or "").strip() or None
+        hotwords = (tool_parameters.get("hotwords") or "").strip() or None
         file_name = (tool_parameters.get("file_name") or "").strip() or None
         try:
             task_no = submit_stt_task_from_url(
                 api_key,
                 audio_url,
                 language=language,
-                context=context,
+                hotwords=hotwords,
                 file_name=file_name,
             )
         except SuanlinfangApiError as exc:

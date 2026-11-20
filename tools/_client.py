@@ -33,6 +33,13 @@ RETRY_STATUS = (502, 503, 504)
 STT_MAX_TASK_BYTES = 500 * 1024 * 1024
 STT_SUPPORTED_EXTENSIONS = (".wav", ".mp3", ".flac", ".m4a", ".ogg", ".aac")
 OCR_PDF_MAX_BYTES = 200 * 1024 * 1024
+IMAGE_INIT_MAX_BYTES = 10 * 1024 * 1024
+IMAGE_INIT_EXTENSIONS = (".png", ".jpg", ".jpeg")
+# generate_image 未显式指定 model 时的默认：文生图走性价比档，图生图走唯一真正消费参考图的编辑档
+DEFAULT_TEXT_IMAGE_MODEL = "flux2-klein"
+DEFAULT_EDIT_IMAGE_MODEL = "qwen-image-edit-2511"
+IMAGE_POLL_INTERVAL_SECONDS = 3.0
+IMAGE_TERMINAL_STATUSES = ("success", "failed", "expired")
 
 
 class SuanlinfangApiError(Exception):
@@ -198,7 +205,7 @@ def validate_api_key(api_key: str) -> None:
 
 
 def request_upload_ticket(api_key: str, product: str, file_name: str, size_bytes: int) -> dict[str, Any]:
-    """申请上传凭证（product: stt/ocr），返回 {fileKey, uploadUrl, method, headers, ...}。"""
+    """申请上传凭证（product: stt/ocr/image），返回 {fileKey, uploadUrl, method, headers, ...}。"""
     return request_json(
         "POST",
         f"/{product}/upload-tickets",
@@ -216,7 +223,7 @@ def submit_stt_task_from_url(
     url: str,
     *,
     language: str | None = None,
-    context: str | None = None,
+    hotwords: str | None = None,
     file_name: str | None = None,
 ) -> str:
     """长音频 URL→任务：流式下载（≤500MB）→ 签名 → OSS 直传 → 提交，返回 taskNo。"""
@@ -239,8 +246,8 @@ def submit_stt_task_from_url(
     payload: dict[str, Any] = {"audio": {"url": ticket["fileKey"]}}
     if language:
         payload["language"] = language
-    if context:
-        payload["context"] = context
+    if hotwords:
+        payload["hotwords"] = hotwords
     payload["fileName"] = derived_name
     body = request_json("POST", "/stt/tasks", api_key, json=payload)
     return body["taskId"]
@@ -260,7 +267,7 @@ def submit_ocr_task_from_url(
     if extension != ".pdf":
         raise SuanlinfangApiError(
             400,
-            f"异步识别仅支持 PDF（收到 {extension or '(无扩展名)'}）；单张图片请直接用 recognize_image",
+            f"异步识别仅支持 PDF（收到 {extension or '(无扩展名)'}）",
             retryable=False,
         )
     with tempfile.TemporaryDirectory(prefix="suanlinfang-ocr-") as tmp_dir:
@@ -274,3 +281,40 @@ def submit_ocr_task_from_url(
         payload["prompt"] = prompt
     body = request_json("POST", "/ocr/tasks", api_key, json=payload)
     return body["taskId"]
+
+
+def submit_image_task_from_url(
+    api_key: str,
+    prompt: str,
+    *,
+    model: str | None = None,
+    init_image_url: str | None = None,
+    seed: int | None = None,
+) -> tuple[str, str]:
+    """生图任务提交：解析默认模型 →（图生图）参考图 URL 流式下载（≤10MB）→ 签票 → OSS 直传 →
+    POST /image/tasks，返回 (taskNo, resolved_model)。model 显式传值优先。"""
+    resolved_model = model or (DEFAULT_EDIT_IMAGE_MODEL if init_image_url else DEFAULT_TEXT_IMAGE_MODEL)
+    init_image_key: str | None = None
+    if init_image_url:
+        derived_name = _derive_file_name(init_image_url, None, "reference.png")
+        extension = os.path.splitext(derived_name)[1].lower()
+        if extension not in IMAGE_INIT_EXTENSIONS:
+            raise SuanlinfangApiError(
+                400,
+                f"参考图扩展名 {extension or '(无)'} 不受支持（{'/'.join(IMAGE_INIT_EXTENSIONS)}）",
+                retryable=False,
+            )
+        with tempfile.TemporaryDirectory(prefix="suanlinfang-image-") as tmp_dir:
+            local_path = os.path.join(tmp_dir, derived_name)
+            size_bytes = stream_to_file(init_image_url, local_path, IMAGE_INIT_MAX_BYTES)
+            with open(local_path, "rb") as image_file:
+                ticket = request_upload_ticket(api_key, "image", derived_name, size_bytes)
+                put_bytes(ticket["uploadUrl"], image_file, ticket.get("headers") or {})
+        init_image_key = ticket["fileKey"]
+    payload: dict[str, Any] = {"model": resolved_model, "prompt": prompt}
+    if init_image_key:
+        payload["initImageKey"] = init_image_key
+    if seed is not None:
+        payload["seed"] = seed
+    body = request_json("POST", "/image/tasks", api_key, json=payload)
+    return body["taskId"], resolved_model

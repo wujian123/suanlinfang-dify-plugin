@@ -1,0 +1,134 @@
+identity:
+  name: generate_image
+  author: wujian123
+  label:
+    en_US: Generate Image
+    zh_Hans: AI 生图
+description:
+  human:
+    en_US: >-
+      AI image generation (1024×1024 PNG, billed per image): pass prompt
+      for text-to-image, or add a reference image URL for image-to-image
+      editing (change outfit/background/scene via the prompt). One call
+      submits the task and waits for the result.
+    zh_Hans: >-
+      AI 生图（1024×1024 PNG，按张计费）：只传 prompt 即文生图；再传参考图
+      URL 即图生图（换装/换景/改背景等编辑指令写在 prompt 里）。一次调用完成
+      提交并等待出图。
+  llm: >-
+    Generate an image. Pass prompt alone for text-to-image; pass
+    init_image_url (public URL of a png/jpg/jpeg reference image ≤10MB)
+    for image-to-image editing, with editing instructions written in the
+    prompt. The tool submits the task and waits in place (default max
+    120s, wait_seconds adjustable 10~300). On success returns resultUrl,
+    a presigned download link valid for 1 hour (remind the user to
+    download it). model is auto-selected when omitted: flux2-klein for
+    text-to-image, qwen-image-edit-2511 for image-to-image; pass
+    z-image-turbo for higher quality; query list_image_models for live
+    models and prices. seed reproduces the same image for the same
+    prompt+seed. On timeout the task is not lost — returns taskNo, then
+    call get_image_task to continue.
+extra:
+  python:
+    source: tools/generate_image.py
+parameters:
+  - name: prompt
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Prompt
+      zh_Hans: 生成指令
+    human_description:
+      en_US: Generation or editing instruction text.
+      zh_Hans: 生成/编辑指令文本。
+    llm_description: >-
+      What to generate (text-to-image) or which edit to apply to the
+      reference image (image-to-image), e.g. "把她的风衣换成白色羽绒服，
+      背景变成冬日雪景".
+  - name: init_image_url
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Reference Image URL
+      zh_Hans: 参考图 URL
+    human_description:
+      en_US: Public URL of a png/jpg/jpeg reference image (≤10MB). Passing it turns the call into image-to-image editing.
+      zh_Hans: 参考图公网 URL（png/jpg/jpeg，≤10MB）。传了即图生图。
+    llm_description: >-
+      Optional public URL of the reference image (png/jpg/jpeg, ≤10MB).
+      Omit for pure text-to-image.
+  - name: model
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Model
+      zh_Hans: 模型
+    human_description:
+      en_US: Leave empty for auto-selection; see list_image_models for live options.
+      zh_Hans: 留空自动选模型；可用模型先查 list_image_models。
+    llm_description: >-
+      Optional model id. Auto-selected when omitted (flux2-klein for
+      text-to-image, qwen-image-edit-2511 for image-to-image). Pass
+      z-image-turbo for higher quality. Use list_image_models to list
+      live models and per-image prices.
+  - name: seed
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Seed
+      zh_Hans: 随机种子
+    human_description:
+      en_US: Non-negative integer; same prompt + same seed reproduces the same image.
+      zh_Hans: 非负整数；同 prompt + 同 seed 复现同图。
+    llm_description: >-
+      Optional non-negative integer seed for reproducibility (same prompt
+      and seed generate the same image).
+  - name: wait_seconds
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Wait Seconds
+      zh_Hans: 等待秒数
+    human_description:
+      en_US: Max seconds to wait in this call (10~300, default 120).
+      zh_Hans: 本次调用内最长等待秒数（10~300，默认 120）。
+    llm_description: >-
+      Optional wait cap in seconds, 10~300, default 120. On timeout the
+      response carries taskNo and the task keeps running — call
+      get_image_task to poll.
+output_schema:
+  type: object
+  properties:
+    status:
+      type: string
+      description: success, or a non-terminal state when the wait timed out.
+    taskNo:
+      type: string
+      description: Image task id.
+    model:
+      type: string
+      description: Model actually used.
+    resultUrl:
+      type: string
+      description: Presigned image download URL on success, valid for 1 hour.
+    note:
+      type: string
+      description: Reminder to download the image before the link expires.
+    inputUrl:
+      type: string
+      description: Presigned reference-image review URL for image-to-image tasks.
+    expireAt:
+      type: string
+      description: When resultUrl expires.
+    seed:
+      type: number
+      nullable: true
+      description: Seed echoed back (server-filled if omitted).
+    hint:
+      type: string
+      description: Present on timeout — call get_image_task with taskNo to continue.

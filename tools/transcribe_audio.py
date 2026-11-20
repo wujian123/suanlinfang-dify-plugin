@@ -21,9 +21,9 @@ class TranscribeAudioTool(Tool):
         language = (tool_parameters.get("language") or "").strip()
         if language:
             form["language"] = language
-        context = (tool_parameters.get("context") or "").strip()
-        if context:
-            form["context"] = context
+        hotwords = (tool_parameters.get("hotwords") or "").strip()
+        if hotwords:
+            form["hotwords"] = hotwords
         try:
             body = request_json("POST", "/stt/url", api_key, data=form)
         except SuanlinfangApiError as exc:

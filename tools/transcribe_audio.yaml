@@ -18,7 +18,7 @@ description:
     For longer audio use submit_transcription_task instead. Leave language
     empty for auto-detection (Mandarin, English and 22 Chinese dialects);
     set a language code like "zh" or "en" to pin it. Pass hotwords in
-    context (comma-separated names, terms or brands, e.g. attendee names
+    hotwords (comma-separated names, terms or brands, e.g. attendee names
     for a meeting) so proper nouns are transcribed as written. Billed by
     actual audio duration (about CNY 0.5 per hour, per-second precision);
     failed requests are not billed.
@@ -50,7 +50,7 @@ parameters:
     llm_description: >-
       Optional language code (e.g. "zh", "en") to pin the transcription
       language; omit or leave empty for auto-detection.
-  - name: context
+  - name: hotwords
     type: string
     required: false
     form: llm

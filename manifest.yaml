@@ -1,4 +1,4 @@
-version: 0.0.1
+version: 0.0.2
 type: plugin
 author: wujian123
 name: suanlinfang
@@ -7,13 +7,14 @@ label:
   zh_Hans: 算邻坊 AI 能力
 description:
   en_US: >-
-    Speech-to-text (long-audio tasks with hotwords), text-to-speech,
-    image OCR (standard/accurate tiers), and typed decision-making APIs
+    AI image generation & editing (text-to-image and image-to-image in a
+    single call), speech-to-text (long-audio tasks with hotwords),
+    text-to-speech, and document OCR (scanned PDFs up to 500 pages) APIs
     from suanlinfang.cn. Bring your own SuanLinFang API key; new accounts
     get a CNY 10 trial credit.
   zh_Hans: >-
-    算邻坊（suanlinfang.cn）语音识别（长音频任务+热词纠错）、语音合成（多音色）、
-    图片文字识别（标准/精准双档）与类型化智能决策 API。需要您自己的算邻坊 API Key，
+    算邻坊（suanlinfang.cn）文生图/图生图（一次调用出图）、语音识别（长音频任务+热词纠错）、
+    语音合成（多音色）与文档识别（整本扫描 PDF）API。需要您自己的算邻坊 API Key，
     新注册账户赠送 ¥10 体验金。
 created_at: "2026-11-12T00:00:00Z"
 icon: icon.png
@@ -38,7 +39,7 @@ tags:
   - utilities
   - productivity
 meta:
-  version: 0.0.1
+  version: 0.0.2
   arch:
     - amd64
     - arm64

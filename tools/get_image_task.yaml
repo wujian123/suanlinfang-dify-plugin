@@ -1,0 +1,55 @@
+identity:
+  name: get_image_task
+  author: wujian123
+  label:
+    en_US: Get Image Task
+    zh_Hans: 查询生图任务
+description:
+  human:
+    en_US: >-
+      Query an image generation task. On success resultUrl is a presigned
+      download link for the PNG, valid for 1 hour (re-querying after
+      expiry issues a fresh link). failed tasks are not billed.
+    zh_Hans: >-
+      查询生图任务状态。success 时 resultUrl 为图片现签下载链接（1 小时内
+      有效，过期重查即换新链）。failed 不扣费。
+  llm: >-
+    Query the status of an image generation task. status is queued/running
+    (in progress — fast tiers usually finish in tens of seconds, slow tiers
+    can take minutes), success (resultUrl is a presigned download link,
+    valid for 1 hour; re-query for a fresh link after expiry), failed
+    (errorMsg holds the reason, not billed) or expired. Poll every 5~10
+    seconds. Use this to continue after generate_image times out.
+extra:
+  python:
+    source: tools/get_image_task.py
+parameters:
+  - name: task_no
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Task No
+      zh_Hans: 任务编号
+    human_description:
+      en_US: taskNo returned by generate_image.
+      zh_Hans: generate_image 返回的 taskNo。
+    llm_description: The taskNo returned by generate_image.
+output_schema:
+  type: object
+  properties:
+    status:
+      type: string
+      description: queued / running / success / failed / expired.
+    resultUrl:
+      type: string
+      description: Presigned image download URL on success, valid for 1 hour.
+    inputUrl:
+      type: string
+      description: Presigned reference-image review URL for image-to-image tasks.
+    expireAt:
+      type: string
+      description: When resultUrl expires.
+    errorMsg:
+      type: string
+      description: Failure reason when status is failed.

@@ -19,7 +19,8 @@ description:
     page is recognized and aggregated. Returns a taskNo immediately; poll
     with get_document_task every 10-30 seconds. prompt is a custom
     recognition instruction (accurate tier only, up to 2000 chars).
-    Billed per page. Single images should use recognize_image instead.
+    Billed per page. Whole-document jobs agents cannot ingest into their
+    own context.
 extra:
   python:
     source: tools/submit_document_task.py

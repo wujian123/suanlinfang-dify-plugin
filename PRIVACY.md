@@ -20,14 +20,16 @@ authorized by the user's own API key:
   optional language code, optional hotword list. For task submission the
   audio file is downloaded from that URL and streamed to SuanLinFang's
   object storage (presigned upload URL under `*.aliyuncs.com`).
+- `generate_image`: the prompt, optional model id, optional seed and wait
+  cap; for image-to-image, the reference image URL — the image is
+  downloaded from that URL and streamed to presigned object storage as
+  above.
 - `synthesize_speech` / `submit_speech_task`: the text to synthesize, the
   voice code and audio format.
-- `list_tts_voices`: no user content.
-- `recognize_image`: the image URL, tier and optional recognition prompt.
+- `list_tts_voices` / `list_image_models`: no user content.
 - `submit_document_task`: the PDF URL, tier and optional prompt; the file
   is downloaded and streamed to presigned object storage as above.
 - `get_*` task queries: the task number.
-- `decide`: the business state text/JSON and the question set.
 
 SuanLinFang stores these inputs as inference records for billing and
 result retrieval (see

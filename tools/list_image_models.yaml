@@ -1,0 +1,27 @@
+identity:
+  name: list_image_models
+  author: wujian123
+  label:
+    en_US: List Image Models
+    zh_Hans: 生图模型清单
+description:
+  human:
+    en_US: >-
+      List currently online image models with live per-image prices.
+      Check this before picking a model for generate_image.
+    zh_Hans: >-
+      查询生图当前在线模型与实时牌价（按张计价）。选 model 前先看这个。
+  llm: >-
+    Query the currently online image generation models and their live
+    per-image prices (unit: piece). Returns an array of {id, pricing}.
+    Call this before choosing the model parameter of generate_image.
+extra:
+  python:
+    source: tools/list_image_models.py
+parameters: []
+output_schema:
+  type: object
+  properties:
+    models:
+      type: array
+      description: Online models, each {id, pricing} with pricing.unit "piece".

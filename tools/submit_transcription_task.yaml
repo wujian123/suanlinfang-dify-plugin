@@ -22,7 +22,7 @@ description:
     segments, transcribes each and stitches a full plain-text transcript.
     Returns a taskNo immediately; poll with get_transcription_task (every
     10-30 seconds; total time is roughly 1/6 to 1/4 of the audio duration).
-    Language auto-detected when empty; hotwords in context apply to all
+    Language auto-detected when empty; hotwords in hotwords apply to all
     segments. Billed by actual duration (about CNY 0.5 per hour); tasks are
     rejected if the account balance is insufficient.
 extra:
@@ -52,7 +52,7 @@ parameters:
       zh_Hans: 留空自动检测；或用语种代码（如 zh、en）。
     llm_description: >-
       Optional language code (e.g. "zh", "en"); omit for auto-detection.
-  - name: context
+  - name: hotwords
     type: string
     required: false
     form: llm
