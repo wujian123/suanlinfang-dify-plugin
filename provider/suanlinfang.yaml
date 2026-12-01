@@ -34,24 +34,25 @@ credentials_for_provider:
       zh_Hans: 粘贴你的算邻坊 API Key（nk-...）
     help:
       en_US: >-
-        Create an API key at suanlinfang.cn (new accounts get a CNY 10 trial
-        credit), then paste it here. Each Dify workspace uses its own key;
+        Create an API key at suanlinfang.cn (new users can claim a CNY 5
+        trial credit after binding a phone number), then paste it here. Each Dify workspace uses its own key;
         this plugin ships with no default key and the SuanLinFang team never
         sees your key.
       zh_Hans: >-
-        在 suanlinfang.cn 注册并创建 API Key（新账户赠送 ¥10 体验金），然后粘贴到此处。
+        在 suanlinfang.cn 注册并创建 API Key（新用户绑定手机号后可领取 ¥5 体验金），然后粘贴到此处。
         每个 Dify 工作区使用自己的 Key；本插件不附带默认 Key，算邻坊团队也不会看到你的 Key。
     url: https://suanlinfang.cn/consume-web/api-keys.html
 tools:
   - tools/generate_image.yaml
   - tools/get_image_task.yaml
+  - tools/list_models.yaml
   - tools/list_image_models.yaml
   - tools/transcribe_audio.yaml
   - tools/submit_transcription_task.yaml
   - tools/get_transcription_task.yaml
-  - tools/synthesize_speech.yaml
   - tools/submit_speech_task.yaml
   - tools/get_speech_task.yaml
+  - tools/get_speech_tasks.yaml
   - tools/list_tts_voices.yaml
   - tools/submit_document_task.yaml
   - tools/get_document_task.yaml

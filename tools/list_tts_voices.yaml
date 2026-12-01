@@ -16,7 +16,7 @@ description:
   llm: >-
     List the currently available text-to-speech voices. Each entry has code
     (the speaker parameter value), displayName, gender and styleTag. Call
-    this before synthesize_speech or submit_speech_task to pick a speaker
+    this before submit_speech_task to pick a speaker
     voice.
 extra:
   python:

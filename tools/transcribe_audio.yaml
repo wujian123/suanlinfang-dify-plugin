@@ -20,7 +20,7 @@ description:
     set a language code like "zh" or "en" to pin it. Pass hotwords in
     hotwords (comma-separated names, terms or brands, e.g. attendee names
     for a meeting) so proper nouns are transcribed as written. Billed by
-    actual audio duration (about CNY 0.5 per hour, per-second precision);
+    actual audio duration (live prices via list_models, per-second precision);
     failed requests are not billed.
 extra:
   python:

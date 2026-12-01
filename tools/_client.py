@@ -35,9 +35,9 @@ STT_SUPPORTED_EXTENSIONS = (".wav", ".mp3", ".flac", ".m4a", ".ogg", ".aac")
 OCR_PDF_MAX_BYTES = 200 * 1024 * 1024
 IMAGE_INIT_MAX_BYTES = 10 * 1024 * 1024
 IMAGE_INIT_EXTENSIONS = (".png", ".jpg", ".jpeg")
-# generate_image 未显式指定 model 时的默认：文生图走性价比档，图生图走唯一真正消费参考图的编辑档
-DEFAULT_TEXT_IMAGE_MODEL = "flux2-klein"
-DEFAULT_EDIT_IMAGE_MODEL = "qwen-image-edit-2511"
+# generate_image 未显式指定 model 时的默认：文生图/图生图同走 klein（6G 显存、供给覆盖广、出图快）。
+# klein 的参考图能力实证范围是主体/角色锚定与风格延续；qwen-image-edit-2511 太慢暂不对外推荐（前端 HIDDEN_MODELS 同口径）
+DEFAULT_IMAGE_MODEL = "flux2-klein"
 IMAGE_POLL_INTERVAL_SECONDS = 3.0
 IMAGE_TERMINAL_STATUSES = ("success", "failed", "expired")
 
@@ -79,7 +79,8 @@ class SuanlinfangApiError(Exception):
 
 def _auth_headers(api_key: str) -> dict[str, str]:
     # Content-Type 不在此设置：json=/data= 由 requests 按请求体类型自动带
-    return {"Authorization": f"Bearer {api_key}"}
+    # X-SLF-Client：渠道自报（服务端 channel 归因，此插件固定 mcp-dify）
+    return {"Authorization": f"Bearer {api_key}", "X-SLF-Client": "mcp-dify"}
 
 
 def _sleep(seconds: float) -> None:
@@ -293,7 +294,7 @@ def submit_image_task_from_url(
 ) -> tuple[str, str]:
     """生图任务提交：解析默认模型 →（图生图）参考图 URL 流式下载（≤10MB）→ 签票 → OSS 直传 →
     POST /image/tasks，返回 (taskNo, resolved_model)。model 显式传值优先。"""
-    resolved_model = model or (DEFAULT_EDIT_IMAGE_MODEL if init_image_url else DEFAULT_TEXT_IMAGE_MODEL)
+    resolved_model = model or DEFAULT_IMAGE_MODEL
     init_image_key: str | None = None
     if init_image_url:
         derived_name = _derive_file_name(init_image_url, None, "reference.png")

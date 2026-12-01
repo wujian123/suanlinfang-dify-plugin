@@ -1,0 +1,57 @@
+identity:
+  name: list_models
+  author: wujian123
+  label:
+    en_US: List Models (Any Product)
+    zh_Hans: 模型清单（任意产品）
+description:
+  human:
+    en_US: >-
+      List currently online models with live prices for a given product
+      (image / tts / stt / ocr). Check this before asking prices or picking a model.
+    zh_Hans: >-
+      查询指定产品当前在线模型与实时牌价（image/tts/stt/ocr）。问价格/选模型前先看这个。
+  llm: >-
+    Query the currently online models and their live prices for a given
+    product (image, tts, stt or ocr). Returns {models: [{id, pricing}]} where
+    pricing carries inputPrice/outputPrice and the unit (image=per piece,
+    tts=per 10k chars, stt=per hour, ocr=per page). Call this before quoting
+    prices or choosing a model parameter.
+extra:
+  python:
+    source: tools/list_models.py
+parameters:
+  - name: product
+    type: select
+    required: true
+    form: llm
+    label:
+      en_US: Product
+      zh_Hans: 产品
+    human_description:
+      en_US: Which product's models and prices to list (image / tts / stt / ocr).
+      zh_Hans: 要查询模型与牌价的产品（image/tts/stt/ocr）。
+    llm_description: Product to list models and live prices for — image, tts, stt or ocr.
+    options:
+      - value: image
+        label:
+          en_US: Image Generation
+          zh_Hans: 生图
+      - value: tts
+        label:
+          en_US: Text to Speech
+          zh_Hans: 语音合成
+      - value: stt
+        label:
+          en_US: Speech to Text
+          zh_Hans: 语音识别
+      - value: ocr
+        label:
+          en_US: Document OCR
+          zh_Hans: 文字识别
+output_schema:
+  type: object
+  properties:
+    models:
+      type: array
+      description: Online models, each {id, pricing} with pricing.inputPrice / pricing.outputPrice / pricing.unit.

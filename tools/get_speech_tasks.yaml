@@ -1,0 +1,51 @@
+identity:
+  name: get_speech_tasks
+  author: wujian123
+  label:
+    en_US: Get Speech Tasks (Batch)
+    zh_Hans: 批量查询合成任务
+description:
+  human:
+    en_US: >-
+      Batch-query speech synthesis tasks (1~100). Returns a map keyed by
+      taskNo; missing keys mean the task does not exist or is not owned by
+      the current key. Terminal states are kept for 72 hours.
+    zh_Hans: >-
+      批量查询语音合成任务（1~100 个）。返回键=taskNo 的 Map（按编号取用）；
+      缺席的编号=任务不存在或不属于当前 Key。任务终态保留 72 小时。
+  llm: >-
+    Batch-query speech synthesis tasks: one request returns the status of
+    up to 100 tasks, as a map keyed by taskNo (data[taskNo].status /
+    .resultUrl / .errorMsg). Use it after submitting N tasks (e.g. batch
+    converting a folder of documents): poll every 15~30 seconds with this
+    single call to watch all tasks at once, download successes one by one —
+    no need to call get_speech_task for each task individually. Missing
+    keys mean the task does not exist or is not owned by the current key
+    (invalid entries do not fail the whole batch). Per-task semantics match
+    get_speech_task: queued/running (watch doneUnits/totalUnits), success
+    (resultUrl is a presigned download link, valid for 1 hour; re-query to
+    get a fresh link), failed (errorMsg). Terminal states are kept for 72
+    hours.
+extra:
+  python:
+    source: tools/get_speech_tasks.py
+parameters:
+  - name: task_nos
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Task Nos
+      zh_Hans: 任务编号列表
+    human_description:
+      en_US: Comma-separated taskNos returned by submit_speech_task (1~100).
+      zh_Hans: 逗号分隔的任务编号（submit_speech_task 返回的 taskNo，1~100 个）。
+    llm_description: >-
+      Comma-separated list of taskNos (1~100) returned by
+      submit_speech_task, e.g. "t20261127a001,t20261127a002".
+output_schema:
+  type: object
+  description: >-
+    Map keyed by taskNo; each value has status / totalUnits / doneUnits and,
+    when applicable, resultUrl / errorMsg. Missing keys = task not found
+    or not owned by the current key.

@@ -24,7 +24,7 @@ authorized by the user's own API key:
   cap; for image-to-image, the reference image URL — the image is
   downloaded from that URL and streamed to presigned object storage as
   above.
-- `synthesize_speech` / `submit_speech_task`: the text to synthesize, the
+- `submit_speech_task`: the text to synthesize, the
   voice code and audio format.
 - `list_tts_voices` / `list_image_models`: no user content.
 - `submit_document_task`: the PDF URL, tier and optional prompt; the file

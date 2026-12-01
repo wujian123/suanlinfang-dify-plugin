@@ -22,10 +22,15 @@ description:
     prompt. The tool submits the task and waits in place (default max
     120s, wait_seconds adjustable 10~300). On success returns resultUrl,
     a presigned download link valid for 1 hour (remind the user to
-    download it). model is auto-selected when omitted: flux2-klein for
-    text-to-image, qwen-image-edit-2511 for image-to-image; pass
-    z-image-turbo for higher quality; query list_image_models for live
-    models and prices. seed reproduces the same image for the same
+    download it). model defaults to flux2-klein when omitted (same default
+    for text-to-image and image-to-image) — prefer it: ~20s on average and
+    finishes within one call; for image-to-image it anchors the reference
+    subject/character and carries its style over. z-image-turbo is much
+    slower (~160s on average, often exceeding the wait window); pass it only
+    when the user explicitly asks for top quality or Chinese text rendering.
+    Use only these two models; other ids returned by list_image_models are
+    experimental — do not pick them. Query list_image_models for live
+    prices. seed reproduces the same image for the same
     prompt+seed. On timeout the task is not lost — returns taskNo, then
     call get_image_task to continue.
 extra:
@@ -67,13 +72,14 @@ parameters:
       en_US: Model
       zh_Hans: 模型
     human_description:
-      en_US: Leave empty for auto-selection; see list_image_models for live options.
-      zh_Hans: 留空自动选模型；可用模型先查 list_image_models。
+      en_US: Leave empty to use flux2-klein (recommended, ~20s); z-image-turbo is slower (~160s).
+      zh_Hans: 留空默认 flux2-klein（推荐，约 20 秒）；z-image-turbo 速度较慢（约 160 秒）。
     llm_description: >-
-      Optional model id. Auto-selected when omitted (flux2-klein for
-      text-to-image, qwen-image-edit-2511 for image-to-image). Pass
-      z-image-turbo for higher quality. Use list_image_models to list
-      live models and per-image prices.
+      Optional model id. Defaults to flux2-klein when omitted — prefer it
+      (~20s average). z-image-turbo is much slower (~160s average); pass it
+      only when the user explicitly asks for top quality or Chinese text
+      rendering. Other ids returned by list_image_models are experimental —
+      do not pick them. Use list_image_models to list live per-image prices.
   - name: seed
     type: string
     required: false
