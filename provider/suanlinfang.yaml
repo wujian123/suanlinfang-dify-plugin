@@ -10,13 +10,12 @@ identity:
       single call, live model prices), speech-to-text (auto language
       detection for Mandarin, English and 22 Chinese dialects, hotword
       biasing, long-audio tasks up to 2 hours), text-to-speech (multi-voice,
-      long-text tasks up to 200k characters) and document OCR (scanned PDFs
-      up to 500 pages), backed by the suanlinfang.cn API. Bring your own
-      SuanLinFang API key.
+      long-text tasks up to 200k characters), backed by the suanlinfang.cn
+      API. Bring your own SuanLinFang API key.
     zh_Hans: >-
       算邻坊（suanlinfang.cn）AI 能力：文生图/图生图（一次调用出图、实时牌价）、
       语音识别（普通话/英语/22 种中文方言自动检测、热词纠错、最长 2 小时长音频任务）、
-      语音合成（多音色、最长 20 万字长文本任务）、文档识别（整本扫描 PDF ≤500 页）。
+      语音合成（多音色、最长 20 万字长文本任务）。
       需要您自己的算邻坊 API Key。
   icon: icon.png
   tags:
@@ -54,8 +53,6 @@ tools:
   - tools/get_speech_task.yaml
   - tools/get_speech_tasks.yaml
   - tools/list_tts_voices.yaml
-  - tools/submit_document_task.yaml
-  - tools/get_document_task.yaml
 extra:
   python:
     source: provider/suanlinfang.py

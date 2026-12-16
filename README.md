@@ -1,8 +1,8 @@
 # SuanLinFang AI Capabilities for Dify
 
-AI image generation & editing, speech-to-text, text-to-speech and document
-OCR for [Dify](https://dify.ai) workflows and agents, backed by the
-[SuanLinFang](https://suanlinfang.cn) API. One provider, thirteen tools,
+AI image generation & editing, speech-to-text and text-to-speech for
+[Dify](https://dify.ai) workflows and agents, backed by the
+[SuanLinFang](https://suanlinfang.cn) API. One provider, eleven tools,
 bring your own SuanLinFang API key.
 
 Source repository: <https://github.com/wujian123/suanlinfang-dify-plugin>
@@ -29,10 +29,6 @@ Source repository: <https://github.com/wujian123/suanlinfang-dify-plugin>
 - **Text-to-speech** — multi-voice synthesis; text up to 200,000 characters
   via async tasks (500-char chunked, short and long text share this single
   submit path; batch status query for up to 100 tasks in one call).
-- **Document OCR** — whole scanned PDFs up to 500 pages
-  (standard/accurate tiers; accurate tier accepts custom prompts) —
-  jobs too large to feed through an agent's own vision; single-image
-  recognition is left to the agent itself.
 
 ## Setup
 
@@ -59,13 +55,13 @@ Every tool returns a JSON artifact for chaining in Workflow nodes.
 ## Billing
 
 Billed to your SuanLinFang account by usage: image generation per image
-(model-tiered); STT per hour of audio; TTS per character; document OCR
-per page — all at live prices (call `list_models` for current numbers
+(model-tiered); STT per hour of audio; TTS per character — all at live
+prices (call `list_models` for current numbers
 instead of memorizing them). Failed requests are not billed.
 
 ## Privacy
 
 See [PRIVACY.md](PRIVACY.md). The plugin sends only the inputs required
-by each tool (audio/image/PDF URLs, text, question sets) to
+by each tool (audio/image URLs, text) to
 `suanlinfang.cn`; the API key stays in your Dify workspace and is never
 logged.

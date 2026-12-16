@@ -13,7 +13,8 @@ description:
       查询生图当前在线模型与实时牌价（按张计价）。选 model 前先看这个。
   llm: >-
     Query the currently online image generation models and their live
-    per-image prices (unit: piece). Returns an array of {id, pricing}.
+    per-image prices. Returns an array of {id, description, price}, where price is a
+    price object {unit, inputPrice} and unit is piece.
     Call this before choosing the model parameter of generate_image.
 extra:
   python:
@@ -24,4 +25,4 @@ output_schema:
   properties:
     models:
       type: array
-      description: Online models, each {id, pricing} with pricing.unit "piece".
+      description: Online models, each {id, description, price}; price is a price object whose unit is "piece".

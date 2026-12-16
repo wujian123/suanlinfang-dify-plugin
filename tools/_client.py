@@ -32,7 +32,6 @@ RETRY_STATUS = (502, 503, 504)
 
 STT_MAX_TASK_BYTES = 500 * 1024 * 1024
 STT_SUPPORTED_EXTENSIONS = (".wav", ".mp3", ".flac", ".m4a", ".ogg", ".aac")
-OCR_PDF_MAX_BYTES = 200 * 1024 * 1024
 IMAGE_INIT_MAX_BYTES = 10 * 1024 * 1024
 IMAGE_INIT_EXTENSIONS = (".png", ".jpg", ".jpeg")
 # generate_image 未显式指定 model 时的默认：文生图/图生图同走 klein（6G 显存、供给覆盖广、出图快）。
@@ -251,36 +250,6 @@ def submit_stt_task_from_url(
         payload["hotwords"] = hotwords
     payload["fileName"] = derived_name
     body = request_json("POST", "/stt/tasks", api_key, json=payload)
-    return body["taskId"]
-
-
-def submit_ocr_task_from_url(
-    api_key: str,
-    url: str,
-    *,
-    tier: str,
-    prompt: str | None = None,
-    file_name: str | None = None,
-) -> str:
-    """PDF URL→任务：流式下载（≤200MB）→ 签名 → OSS 直传 → 提交，返回 taskNo。"""
-    derived_name = _derive_file_name(url, file_name, "document.pdf")
-    extension = os.path.splitext(derived_name)[1].lower()
-    if extension != ".pdf":
-        raise SuanlinfangApiError(
-            400,
-            f"异步识别仅支持 PDF（收到 {extension or '(无扩展名)'}）",
-            retryable=False,
-        )
-    with tempfile.TemporaryDirectory(prefix="suanlinfang-ocr-") as tmp_dir:
-        local_path = os.path.join(tmp_dir, derived_name)
-        size_bytes = stream_to_file(url, local_path, OCR_PDF_MAX_BYTES)
-        with open(local_path, "rb") as pdf_file:
-            ticket = request_upload_ticket(api_key, "ocr", derived_name, size_bytes)
-            put_bytes(ticket["uploadUrl"], pdf_file, ticket.get("headers") or {})
-    payload: dict[str, Any] = {"tier": tier, "fileKey": ticket["fileKey"], "fileName": derived_name}
-    if prompt:
-        payload["prompt"] = prompt
-    body = request_json("POST", "/ocr/tasks", api_key, json=payload)
     return body["taskId"]
 
 

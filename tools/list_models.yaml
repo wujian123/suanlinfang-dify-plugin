@@ -13,10 +13,10 @@ description:
       查询指定产品当前在线模型与实时牌价（image/tts/stt/ocr）。问价格/选模型前先看这个。
   llm: >-
     Query the currently online models and their live prices for a given
-    product (image, tts, stt or ocr). Returns {models: [{id, pricing}]} where
-    pricing carries inputPrice/outputPrice and the unit (image=per piece,
-    tts=per 10k chars, stt=per hour, ocr=per page). Call this before quoting
-    prices or choosing a model parameter.
+    product (image, tts, stt or ocr). Returns {models: [{id, description, price}]} where
+    price is a price object {unit, inputPrice, outputPrice} and unit is the
+    billing unit (image=piece, tts=10k_char, stt=hour, ocr=page). Call this
+    before quoting prices or choosing a model parameter.
 extra:
   python:
     source: tools/list_models.py
@@ -54,4 +54,4 @@ output_schema:
   properties:
     models:
       type: array
-      description: Online models, each {id, pricing} with pricing.inputPrice / pricing.outputPrice / pricing.unit.
+      description: Online models, each with id, description and price (a price object with unit, inputPrice and outputPrice; unit is the billing unit).

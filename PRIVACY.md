@@ -27,8 +27,6 @@ authorized by the user's own API key:
 - `submit_speech_task`: the text to synthesize, the
   voice code and audio format.
 - `list_tts_voices` / `list_image_models`: no user content.
-- `submit_document_task`: the PDF URL, tier and optional prompt; the file
-  is downloaded and streamed to presigned object storage as above.
 - `get_*` task queries: the task number.
 
 SuanLinFang stores these inputs as inference records for billing and
